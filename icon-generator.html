@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>مولّد أيقونات PWA</title>
+<style>
+body { font-family: system-ui, sans-serif; padding: 20px; background: #f1f5f9; max-width: 900px; margin: 0 auto; }
+canvas { border: 1px solid #ccc; display: block; margin: 10px 0; background: #fff; }
+button { padding: 10px 20px; margin: 5px 0; font-size: 14px; cursor: pointer; background: #4f46e5; color: white; border: none; border-radius: 8px; font-weight: bold; }
+button:hover { background: #4338ca; }
+.preview { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
+.box { background: #fff; padding: 15px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+input[type=file] { padding: 10px; border: 2px dashed #cbd5e1; border-radius: 8px; width: 100%; }
+h1 { color: #1e293b; }
+p { color: #64748b; line-height: 1.8; }
+</style>
+</head>
+<body>
+<h1>مولّد أيقونات PWA</h1>
+<p>1️⃣ اختر ملف <code>icon.svg</code> من جهازك</p>
+<p>2️⃣ اضغط "تحميل" لكل أيقونة (3 ملفات)</p>
+<p>3️⃣ ضع الملفات الثلاثة في نفس مجلد التطبيق</p>
+
+<input type="file" id="svgInput" accept=".svg,image/svg+xml">
+
+<div class="preview">
+    <div class="box">
+        <h3>192×192</h3>
+        <canvas id="c192" width="192" height="192"></canvas>
+        <button onclick="download('c192', 'icon-192.png')">تحميل icon-192.png</button>
+    </div>
+    <div class="box">
+        <h3>512×512</h3>
+        <canvas id="c512" width="512" height="512" style="width: 200px; height: 200px;"></canvas>
+        <button onclick="download('c512', 'icon-512.png')">تحميل icon-512.png</button>
+    </div>
+    <div class="box">
+        <h3>Maskable 512×512</h3>
+        <canvas id="cMask" width="512" height="512" style="width: 200px; height: 200px;"></canvas>
+        <button onclick="download('cMask', 'icon-maskable-512.png')">تحميل icon-maskable-512.png</button>
+    </div>
+</div>
+
+<script>
+document.getElementById('svgInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+        const svgText = await file.text();
+        const blob = new Blob([svgText], { type: 'image/svg+xml' });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = () => reject(new Error('فشل تحميل الـ SVG'));
+            img.src = url;
+        });
+
+        const configs = [
+            { id: 'c192', size: 192, pad: 0 },
+            { id: 'c512', size: 512, pad: 0 },
+            { id: 'cMask', size: 512, pad: 0.1 }   // 10% padding للمنطقة الآمنة
+        ];
+
+        for (const cfg of configs) {
+            const canvas = document.getElementById(cfg.id);
+            const ctx = canvas.getContext('2d');
+            const size = cfg.size;
+            ctx.clearRect(0, 0, size, size);
+            const pad = size * cfg.pad;
+            const inner = size - pad * 2;
+            ctx.drawImage(img, pad, pad, inner, inner);
+        }
+
+        URL.revokeObjectURL(url);
+    } catch (err) {
+        alert('خطأ: ' + err.message);
+    }
+});
+
+function download(canvasId, filename) {
+    const canvas = document.getElementById(canvasId);
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+}
+</script>
+</body>
+</html>
