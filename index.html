@@ -280,7 +280,7 @@
 
         <!-- شريط التبويبات بتباين أنيق ومريح -->
         <div class="flex items-center justify-between">
-            <div class="flex w-full sm:w-auto gap-1.5 bg-slate-200/75 dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div class="flex w-full sm:w-auto gap-1.5 bg-slate-200/85 dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-300/60 dark:border-slate-800">
                 <button onclick="switchMainView('workspace')" id="tab-workspace" class="flex-1 sm:flex-initial justify-center px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-slate-800 text-indigo-700 dark:text-white shadow-sm ring-1 ring-slate-200/70 dark:ring-slate-700 transition-all flex items-center gap-1.5 sm:gap-2">
                     <span>📝</span>
                     <span>المعاملات والسجل</span>
@@ -513,6 +513,7 @@
             <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">تحديد الحد الأقصى للميزانية الشهرية</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">سنساعدك على متابعة نسبة صرفك وتنبيهك قبل تجاوز الحد.</p>
             <input type="number" id="budgetLimitInput" min="0" step="50" placeholder="مثال: 3000 (اتركه 0 للإلغاء)" autocomplete="off" inputmode="decimal"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();saveBudgetLimit();}"
                 class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white mb-5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <div class="flex justify-end gap-2">
                 <button onclick="closeBudgetModal()" class="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">إلغاء</button>
@@ -528,8 +529,10 @@
             <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">أضف مصروفاً تكرره يومياً لتسجيله بلمسة واحدة.</p>
             <div class="space-y-3 mb-5">
                 <input type="text" id="shortcutDescInput" placeholder="الوصف (مثال: قهوة، مواصلات...)" autocomplete="off"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('shortcutAmountInput').focus();}"
                     class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 <input type="number" id="shortcutAmountInput" min="1" step="0.5" placeholder="المبلغ (ج.م)" autocomplete="off" inputmode="decimal"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();addNewShortcut();}"
                     class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 <select id="shortcutCategoryInput"
                     class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
@@ -546,7 +549,7 @@
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl my-auto">
             <div class="flex items-center justify-between mb-3">
                 <h3 class="text-lg font-bold text-slate-900 dark:text-white">النسخ الاحتياطي ونقل البيانات</h3>
-                <button onclick="closeBackupModal()" aria-label="إغلاق" class="text-slate-400 hover:text-slate-600">✕</button>
+                <button onclick="closeBackupModal()" aria-label="إغلاق" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
                 احتفظ بنسخة من جميع معاملاتك وميزانيتك واختصاراتك في ملف على جهازك، أو استعدها في أي وقت أو على أي جهاز آخر.
@@ -582,8 +585,29 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                     </svg>
                     <span>استعادة بيانات من ملف سابق</span>
-                    <input type="file" id="restoreFileInput" accept=".json" onchange="restoreJSONBackup(event)" class="hidden">
+                    <input type="file" id="restoreFileInput" accept=".json,application/json,text/plain" onchange="restoreJSONBackup(event)" class="hidden">
                 </label>
+
+                <button id="restoreInternalWeeklyBtn" type="button" onclick="restoreInternalWeeklyBackup()" class="hidden w-full py-2.5 px-4 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/50 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-colors">
+                    <span>♻️</span>
+                    <span>استعادة آخر نسخة أسبوعية محفوظة تلقائياً</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تأكيد استعادة النسخة الاحتياطية -->
+    <div id="restoreConfirmModal" class="keyboard-safe-modal hidden fixed inset-x-0 top-0 h-[100dvh] bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-sm z-[55] flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl my-auto">
+            <div class="flex items-center gap-2.5 mb-2">
+                <span class="p-2 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-base">📥</span>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">تأكيد استعادة النسخة الاحتياطية</h3>
+            </div>
+            <p id="restoreConfirmDesc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-3 leading-relaxed"></p>
+            <div id="restorePreviewBox" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 text-xs space-y-1 mb-5 text-slate-700 dark:text-slate-200"></div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeRestoreConfirmModal()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors">إلغاء</button>
+                <button type="button" onclick="confirmApplyBackupRestore()" class="px-4 py-2 text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm transition-colors">استعادة البيانات الآن</button>
             </div>
         </div>
     </div>
@@ -629,7 +653,7 @@
         محفظتي Pro V3 • جميع بياناتك محفوظة بأمان على جهازك
     </footer>
 
-    <!-- الزر العائم الثابت (+ أضف معاملة) بحجم أكبر قليلاً ومريح على جانب الشاشة -->
+    <!-- الزر العائم الثابت (+ أضف معاملة) بحجم مريح على جانب الشاشة -->
     <button id="floatingAddTxBtn" type="button" onclick="openTransactionModal()" aria-label="أضف معاملة"
         class="fixed bottom-8 left-4 sm:bottom-8 sm:left-7 z-40 inline-flex items-center gap-2.5 px-5 py-3.5 sm:px-6 sm:py-4 rounded-2xl bg-gradient-to-l from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 active:scale-95 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-500/30 dark:shadow-indigo-950/60 transition-all duration-200">
         <span class="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center text-lg leading-none font-bold">+</span>
@@ -703,6 +727,7 @@
 
         function getDateKey(timestamp) {
             const d = new Date(timestamp);
+            if (isNaN(d.getTime())) return getDateKey(Date.now());
             const y = d.getFullYear();
             const m = String(d.getMonth() + 1).padStart(2, '0');
             const day = String(d.getDate()).padStart(2, '0');
@@ -715,6 +740,7 @@
             const yesterdayStart = todayStart - (24 * 60 * 60 * 1000);
 
             const target = new Date(timestamp);
+            if (isNaN(target.getTime())) return 'اليوم';
             const targetStart = new Date(target.getFullYear(), target.getMonth(), target.getDate()).getTime();
 
             if (targetStart === todayStart) return 'اليوم';
@@ -905,6 +931,7 @@
         let currentFilter = 'all';
         let currentPeriod = 'weekly';
         let pendingDeleteId = null;
+        let pendingRestoreData = null;
         let editingTransactionId = null;
         let isPrivacyMode = safeStore.get('my_privacy_mode_v2') === 'true';
 
@@ -1069,7 +1096,6 @@
                 return;
             }
 
-            // شريط أفقي أنيق على الموبايل وشبكة منظمة على الشاشات الأكبر
             container.className = 'flex gap-2 overflow-x-auto pb-1 no-scrollbar sm:grid sm:grid-cols-3 md:grid-cols-4 sm:overflow-visible sm:pb-0';
             container.innerHTML = quickShortcuts.map(sc => {
                 const { emoji } = splitCategory(sc.category);
@@ -1432,7 +1458,7 @@
                     const isEditingThis = editingTransactionId === transaction.id;
                     const isNewlyAdded = lastAddedTransactionId === transaction.id;
                     const itemEl = document.createElement('div');
-                    itemEl.className = `p-3 sm:p-3.5 rounded-2xl border ${isNewlyAdded ? 'tx-newly-added' : ''} ${isEditingThis ? 'border-amber-400 bg-amber-50/80 dark:bg-amber-950/30' : 'border-slate-200/90 dark:border-slate-700/70 bg-slate-100/80 dark:bg-slate-800/60'} hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-indigo-300/80 dark:hover:border-slate-600 shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all`;
+                    itemEl.className = `p-3 sm:p-3.5 rounded-2xl border ${isNewlyAdded ? 'tx-newly-added' : ''} ${isEditingThis ? 'border-amber-400 bg-amber-50/80 dark:bg-amber-950/30' : 'border-slate-200/90 dark:border-slate-700/70 bg-slate-100/85 dark:bg-slate-800/60'} hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-indigo-300/80 dark:hover:border-slate-600 shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all`;
 
                     const { emoji, name } = splitCategory(transaction.category);
                     const safeEmoji = escapeHTML(emoji);
@@ -1552,7 +1578,6 @@
         }
         window.addEventListener('resize', syncModalsWithVisualViewport);
 
-        // ضمان ظهور أي خانة كتابة داخل النوافذ المنبثقة بوضوح فوق الكيبورد عند التركيز عليها
         document.querySelectorAll('.keyboard-safe-modal input, .keyboard-safe-modal select').forEach(field => {
             field.addEventListener('focus', () => {
                 setTimeout(() => {
@@ -1688,11 +1713,12 @@
 
                     // الحفاظ على التاريخ والوقت الأصليين للمعاملة إذا لم يغيّر المستخدم التاريخ
                     if (selectedDateVal && selectedDateVal !== origDateKey) {
-                        const changedDateObj = selectedDateVal === todayKey
+                        const parsedChanged = selectedDateVal === todayKey
                             ? now
                             : new Date(selectedDateVal + 'T12:00:00');
-                        finalTimestamp = changedDateObj.getTime();
-                        finalDateStr = changedDateObj.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+                        const validChanged = isNaN(parsedChanged.getTime()) ? now : parsedChanged;
+                        finalTimestamp = validChanged.getTime();
+                        finalDateStr = validChanged.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
                     }
 
                     lastAddedTransactionId = editingTransactionId;
@@ -1712,9 +1738,10 @@
                 cancelEditMode(true);
                 showToast('تم حفظ تعديلات المعاملة بنجاح!', 'success');
             } else {
-                const dateObj = (!selectedDateVal || selectedDateVal === todayKey)
+                const parsedNewDate = (!selectedDateVal || selectedDateVal === todayKey)
                     ? now
                     : new Date(selectedDateVal + 'T12:00:00');
+                const dateObj = isNaN(parsedNewDate.getTime()) ? now : parsedNewDate;
                 const newId = generateId();
                 const newTransaction = {
                     id: newId,
@@ -1836,7 +1863,7 @@
 
         function getBackupPayload() {
             return {
-                version: 2,
+                version: 3,
                 exportedAt: new Date().toISOString(),
                 transactions,
                 quickShortcuts,
@@ -1848,8 +1875,12 @@
             safeStore.set('my_auto_backup_download_v2', String(enabled));
             updateBackupModalStatus();
             if (enabled) {
-                checkWeeklyAutoBackup(true);
-                showToast('تم تفعيل التحميل التلقائي الأسبوعي للنسخة الاحتياطية', 'success');
+                if (transactions.length === 0) {
+                    showToast('تم تفعيل النسخ الأسبوعي (سيبدأ التحميل عند إضافة معاملات)', 'info');
+                } else {
+                    checkWeeklyAutoBackup(true);
+                    showToast('تم تفعيل التحميل التلقائي الأسبوعي للنسخة الاحتياطية', 'success');
+                }
             } else {
                 showToast('تم إيقاف التحميل التلقائي (يستمر الحفظ الداخلي الأسبوعي)', 'info');
             }
@@ -1858,6 +1889,8 @@
         function updateBackupModalStatus() {
             const toggle = document.getElementById('autoBackupDownloadToggle');
             const label = document.getElementById('lastAutoBackupLabel');
+            const internalRestoreBtn = document.getElementById('restoreInternalWeeklyBtn');
+
             if (toggle) {
                 toggle.checked = safeStore.get('my_auto_backup_download_v2') === 'true';
             }
@@ -1869,6 +1902,10 @@
                 } else {
                     label.textContent = 'يتم الحفظ تلقائياً كل 7 أيام';
                 }
+            }
+            if (internalRestoreBtn) {
+                const hasInternal = Boolean(safeStore.get('my_weekly_internal_backup_v2'));
+                internalRestoreBtn.classList.toggle('hidden', !hasInternal);
             }
         }
 
@@ -1937,66 +1974,149 @@
 
         function downloadJSONBackup() {
             const backupData = getBackupPayload();
+            const payloadStr = JSON.stringify(backupData, null, 2);
             triggerFileDownload(
-                JSON.stringify(backupData, null, 2),
+                payloadStr,
                 `mahfazati_backup_${new Date().toISOString().slice(0,10)}.json`,
                 'application/json'
             );
 
+            safeStore.set('my_weekly_internal_backup_v2', payloadStr);
             safeStore.set('my_last_auto_backup_ts_v2', String(Date.now()));
             updateBackupModalStatus();
             closeBackupModal();
             showToast('تم حفظ النسخة الاحتياطية على جهازك!', 'success');
         }
 
+        function parseAndPrepareRestore(rawText, sourceLabel = 'ملف النسخة الاحتياطية') {
+            try {
+                const cleanedText = String(rawText || '').replace(/^\uFEFF/, '').trim();
+                const data = JSON.parse(cleanedText);
+                if (!data || !Array.isArray(data.transactions)) {
+                    showToast('ملف النسخة الاحتياطية غير صالح أو لا يحتوي على معاملات!', 'error');
+                    return;
+                }
+
+                const restoredTransactions = data.transactions
+                    .map(normalizeTransaction)
+                    .filter(Boolean)
+                    .sort((a, b) => b.timestamp - a.timestamp);
+
+                const restoredShortcuts = Array.isArray(data.quickShortcuts)
+                    ? data.quickShortcuts.map(normalizeShortcut).filter(Boolean)
+                    : quickShortcuts;
+
+                const restoredBudget = (typeof data.monthlyBudgetLimit === 'number' && isFinite(data.monthlyBudgetLimit) && data.monthlyBudgetLimit >= 0)
+                    ? data.monthlyBudgetLimit
+                    : monthlyBudgetLimit;
+
+                const droppedCount = data.transactions.length - restoredTransactions.length;
+
+                pendingRestoreData = {
+                    transactions: restoredTransactions,
+                    quickShortcuts: restoredShortcuts,
+                    monthlyBudgetLimit: restoredBudget,
+                    droppedCount,
+                    exportedAt: data.exportedAt || null,
+                    sourceLabel
+                };
+
+                openRestoreConfirmModal();
+            } catch (err) {
+                showToast('حدث خطأ أثناء قراءة الملف! تأكد أنه ملف JSON صحيح.', 'error');
+            }
+        }
+
         function restoreJSONBackup(event) {
-            const file = event.target.files[0];
+            const input = event.target;
+            const file = input.files && input.files[0];
             if (!file) return;
 
             const reader = new FileReader();
             reader.onload = function(e) {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    if (!Array.isArray(data.transactions)) {
-                        showToast('ملف النسخة الاحتياطية غير صالح!', 'error');
-                        return;
-                    }
-
-                    const restoredTransactions = data.transactions
-                        .map(normalizeTransaction)
-                        .filter(Boolean)
-                        .sort((a, b) => b.timestamp - a.timestamp);
-
-                    const restoredShortcuts = Array.isArray(data.quickShortcuts)
-                        ? data.quickShortcuts.map(normalizeShortcut).filter(Boolean)
-                        : quickShortcuts;
-
-                    const restoredBudget = (typeof data.monthlyBudgetLimit === 'number' && isFinite(data.monthlyBudgetLimit) && data.monthlyBudgetLimit >= 0)
-                        ? data.monthlyBudgetLimit
-                        : monthlyBudgetLimit;
-
-                    const droppedCount = data.transactions.length - restoredTransactions.length;
-                    transactions = restoredTransactions;
-                    quickShortcuts = restoredShortcuts;
-                    monthlyBudgetLimit = restoredBudget;
-
-                    saveAllData();
-                    renderQuickShortcuts();
-                    updateSummary();
-                    renderTransactions();
-                    closeBackupModal();
-
-                    if (droppedCount > 0) {
-                        showToast(`تمت الاستعادة (تم تجاهل ${droppedCount} عنصر تالف)`, 'info');
-                    } else {
-                        showToast('تمت استعادة بياناتك بنجاح!', 'success');
-                    }
-                } catch (err) {
-                    showToast('حدث خطأ أثناء قراءة الملف!', 'error');
-                }
+                parseAndPrepareRestore(e.target.result, file.name);
+            };
+            reader.onerror = function() {
+                showToast('تعذّر قراءة الملف من الجهاز، حاول مرة أخرى.', 'error');
+            };
+            reader.onloadend = function() {
+                input.value = '';
             };
             reader.readAsText(file);
-            event.target.value = '';
+        }
+
+        function restoreInternalWeeklyBackup() {
+            const saved = safeStore.get('my_weekly_internal_backup_v2');
+            if (!saved) {
+                showToast('لا توجد نسخة أسبوعية محفوظة داخلياً بعد.', 'info');
+                return;
+            }
+            parseAndPrepareRestore(saved, 'النسخة الاحتياطية الأسبوعية التلقائية');
+        }
+
+        function openRestoreConfirmModal() {
+            if (!pendingRestoreData) return;
+            const descEl = document.getElementById('restoreConfirmDesc');
+            const previewEl = document.getElementById('restorePreviewBox');
+
+            descEl.textContent = 'سيتم استبدال البيانات الحالية بالبيانات الموجودة في هذه النسخة الاحتياطية:';
+
+            let exportedDateText = 'غير محدد';
+            if (pendingRestoreData.exportedAt) {
+                const d = new Date(pendingRestoreData.exportedAt);
+                if (!isNaN(d.getTime())) {
+                    exportedDateText = d.toLocaleDateString('ar-EG', {
+                        day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                    });
+                }
+            }
+
+            previewEl.innerHTML = `
+                <div class="flex justify-between"><span>المصدر:</span><strong class="truncate max-w-[180px]">${escapeHTML(pendingRestoreData.sourceLabel)}</strong></div>
+                <div class="flex justify-between"><span>تاريخ النسخة:</span><strong>${escapeHTML(exportedDateText)}</strong></div>
+                <div class="flex justify-between"><span>عدد المعاملات:</span><strong>${pendingRestoreData.transactions.length} معاملة</strong></div>
+                <div class="flex justify-between"><span>الاختصارات السريعة:</span><strong>${pendingRestoreData.quickShortcuts.length} اختصار</strong></div>
+            `;
+
+            const modal = document.getElementById('restoreConfirmModal');
+            modal.classList.remove('hidden');
+            toggleBodyScrollLock(true);
+            syncModalsWithVisualViewport();
+        }
+
+        function closeRestoreConfirmModal() {
+            pendingRestoreData = null;
+            const modal = document.getElementById('restoreConfirmModal');
+            modal.classList.add('hidden');
+            modal.style.height = '';
+            modal.style.top = '';
+            toggleBodyScrollLock(false);
+        }
+
+        function confirmApplyBackupRestore() {
+            if (!pendingRestoreData) return;
+
+            const { transactions: newTx, quickShortcuts: newSc, monthlyBudgetLimit: newBudget, droppedCount } = pendingRestoreData;
+
+            transactions = newTx;
+            quickShortcuts = newSc;
+            monthlyBudgetLimit = newBudget;
+
+            if (editingTransactionId !== null) cancelEditMode(true);
+
+            saveAllData();
+            renderQuickShortcuts();
+            updateSummary();
+            renderTransactions();
+
+            closeRestoreConfirmModal();
+            closeBackupModal();
+
+            if (droppedCount > 0) {
+                showToast(`تمت استعادة ${transactions.length} معاملة (وتم تجاهل ${droppedCount} عنصر تالف)`, 'info');
+            } else {
+                showToast(`تمت استعادة ${transactions.length} معاملة بنجاح!`, 'success');
+            }
         }
 
         // ============ إغلاق النوافذ ============
@@ -2005,6 +2125,7 @@
             closeConfirmModal();
             closeBudgetModal();
             closeShortcutModal();
+            closeRestoreConfirmModal();
             closeBackupModal();
             closeInstallGuideModal();
             toggleHeaderMenu(false);
@@ -2018,6 +2139,7 @@
             confirmModal: closeConfirmModal,
             budgetModal: closeBudgetModal,
             shortcutModal: closeShortcutModal,
+            restoreConfirmModal: closeRestoreConfirmModal,
             backupModal: closeBackupModal,
             installGuideModal: closeInstallGuideModal
         };
@@ -2030,10 +2152,14 @@
 
         // ============ التشغيل الأولي ============
         function bootUI() {
-            renderQuickShortcuts();
-            updateSummary();
-            renderTransactions();
-            checkWeeklyAutoBackup(false);
+            try {
+                renderQuickShortcuts();
+                updateSummary();
+                renderTransactions();
+                checkWeeklyAutoBackup(false);
+            } catch (err) {
+                console.error('Boot error:', err);
+            }
         }
         bootUI();
         window.addEventListener('pageshow', (e) => {
